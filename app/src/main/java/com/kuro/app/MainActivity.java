@@ -2,7 +2,10 @@ package com.kuro.app;
 
 import android.app.Activity;
 import android.content.pm.InstallSourceInfo;
+import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
+import android.content.pm.Signature;
+import android.os.Build;
 import android.os.Bundle;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -38,12 +41,9 @@ public class MainActivity extends Activity {
 
             PackageManager pm = getPackageManager();
 
-            String sig1 = md5(pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures[0].toByteArray());
+            String sig1 = getCurrentSignatureMd5(pm, packageName);
             signature1.setText(signature1.getText() + String.valueOf(sig1));
-            String sig2 = "";
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
-                sig2 = md5(pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES).signingInfo.getApkContentsSigners()[0].toByteArray());
-            }
+            String sig2 = getModernSignatureMd5(pm, packageName);
             signature2.setText(signature2.getText() + String.valueOf(sig2));
 
             apkPath1.setText(apkPath1.getText() + pm.getPackageInfo(packageName, 0).applicationInfo.sourceDir + " | " + pm.getPackageInfo(packageName, 0).applicationInfo.publicSourceDir);
@@ -51,10 +51,10 @@ public class MainActivity extends Activity {
             apkPath3.setText(apkPath3.getText() + getPackageCodePath());
             apkPath4.setText(apkPath4.getText() + getPackageResourcePath());
 
-            apkinstaller1.setText(apkinstaller1.getText() + pm.getInstallerPackageName(packageName));
+            apkinstaller1.setText(apkinstaller1.getText() + getCurrentInstallerPackageName(pm, packageName));
 
             String installer2 = "";
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 InstallSourceInfo installSourceInfo = pm.getInstallSourceInfo(packageName);
                 installer2 += installSourceInfo.getInitiatingPackageName();
                 installer2 += "|";
@@ -82,6 +82,54 @@ public class MainActivity extends Activity {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private String getCurrentSignatureMd5(PackageManager packageManager, String packageName)
+            throws PackageManager.NameNotFoundException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            return getModernSignatureMd5(packageManager, packageName);
+        }
+        return getLegacySignatureMd5(packageManager, packageName);
+    }
+
+    private String getModernSignatureMd5(PackageManager packageManager, String packageName)
+            throws PackageManager.NameNotFoundException {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+            return "";
+        }
+
+        PackageInfo packageInfo = packageManager.getPackageInfo(
+                packageName, PackageManager.GET_SIGNING_CERTIFICATES);
+        if (packageInfo.signingInfo == null) {
+            return "";
+        }
+
+        Signature[] signers = packageInfo.signingInfo.getApkContentsSigners();
+        return signers.length == 0 ? "" : md5(signers[0].toByteArray());
+    }
+
+    @SuppressWarnings("deprecation")
+    private String getLegacySignatureMd5(PackageManager packageManager, String packageName)
+            throws PackageManager.NameNotFoundException {
+        PackageInfo packageInfo = packageManager.getPackageInfo(
+                packageName, PackageManager.GET_SIGNATURES);
+        Signature[] signers = packageInfo.signatures;
+        return signers == null || signers.length == 0
+                ? ""
+                : md5(signers[0].toByteArray());
+    }
+
+    private String getCurrentInstallerPackageName(PackageManager packageManager, String packageName)
+            throws PackageManager.NameNotFoundException {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            return packageManager.getInstallSourceInfo(packageName).getInstallingPackageName();
+        }
+        return getLegacyInstallerPackageName(packageManager, packageName);
+    }
+
+    @SuppressWarnings("deprecation")
+    private String getLegacyInstallerPackageName(PackageManager packageManager, String packageName) {
+        return packageManager.getInstallerPackageName(packageName);
     }
 
     public String md5(byte[] data) {

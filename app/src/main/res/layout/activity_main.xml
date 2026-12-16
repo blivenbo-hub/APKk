@@ -10,7 +10,7 @@
         android:id="@+id/signature1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Signature (GET_SIGNATURES): "
+        android:text="Signature (API-compatible lookup): "
         android:textSize="12sp" />
     <Space
         android:layout_width="wrap_content"
@@ -20,7 +20,7 @@
         android:id="@+id/signature2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Signature (GET_SIGNING_CERTIFICATES): "
+        android:text="Signature (GET_SIGNING_CERTIFICATES, Android 9+): "
         android:textSize="12sp" />
     <Space
         android:layout_width="wrap_content"
@@ -80,7 +80,7 @@
         android:id="@+id/apkinstaller1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Installer (getInstallerPackageName): "
+        android:text="Installer (API-compatible lookup): "
         android:textSize="12sp" />
     <Space
         android:layout_width="wrap_content"
