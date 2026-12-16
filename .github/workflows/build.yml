@@ -40,7 +40,7 @@ jobs:
           echo "commit=$(echo ${{ github.sha }} | cut -c 1-7)" >> $GITHUB_ENV
 
       - name: Upload APK
-        uses: actions/upload-artifact@v5
+        uses: actions/upload-artifact@v7
         with:
           name: APKKiller(v${{ env.version }}@${{ env.commit }})
           path: app/build/outputs/apk/**/app-*.apk
